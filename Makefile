@@ -4,7 +4,7 @@ PORT=COM3
 BAUD=115200
 CC=avr-gcc
 OBJCOPY=avr-objcopy
-PROJECT_NAME=template
+PROJECT_NAME=servo_example
 
 # Directories
 SRC_DIR=src
@@ -15,7 +15,7 @@ BIN_DIR=bin
 CFLAGS=-mmcu=$(MCU) -DF_CPU=$(F_CPU) -Os
 
 # Source files - only test.c (halx.h is header-only)
-SRC = $(SRC_DIR)/$(PROJECT_NAME).c
+SRC = $(SRC_DIR)/*.c
 
 # Object files in obj/ directory
 OBJ = $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC))
