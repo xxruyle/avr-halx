@@ -4,7 +4,12 @@ project(halx C)
 # AVR configuration
 set(MCU atmega328p)
 set(F_CPU 16000000UL)
-set(PORT COM3)
+
+if (UNIX)
+    set(PORT /dev/ttyACM0) # specify a linux port 
+elseif(WIN32)
+    set(PORT COM3) # specify a windows port 
+endif()
 set(BAUD 115200)
 
 # Cross compiler
@@ -14,7 +19,11 @@ set(CMAKE_OBJCOPY avr-objcopy)
 
 
 # Flags
+# wtf is going on here ????
 add_compile_options(-mmcu=${MCU} -DF_CPU=${F_CPU} -Os -std=gnu11 -Wall -Wextra)
+
+set(COMPILE_FLAGS -mmcu=${MCU} -DF_CPU=${F_CPU} -Os -std=gnu11 -Wall -Wextra -Wl,-u,vfprintf -lprintf_flt -lm)
+# ???? 
 
 
 # Directories
@@ -39,7 +48,9 @@ foreach(example_file ${EXAMPLES_SRC})
     # Step 1: compile + link example into ELF
     add_custom_command(
         OUTPUT ${ELF_FILE}
-        COMMAND ${CMAKE_C_COMPILER} -mmcu=${MCU} -DF_CPU=${F_CPU} -Os -std=gnu11 ${HALX_SRC} ${example_file} -o ${ELF_FILE}
+        # COMMAND ${CMAKE_C_COMPILER} -mmcu=${MCU} -DF_CPU=${F_CPU} -Os -std=gnu11 ${HALX_SRC} ${example_file} -o ${ELF_FILE}  
+        COMMAND ${CMAKE_C_COMPILER} ${COMPILE_FLAGS} ${HALX_SRC} ${example_file}  -o ${ELF_FILE}
+
         DEPENDS ${example_file} ${HALX_SRC}
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
         COMMENT "Building ELF for ${example_name}"
